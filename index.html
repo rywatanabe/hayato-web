@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="hayato-version" content="2026.12.25.4">
+<meta name="hayato-version" content="2026.12.25.6">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HAYATO 請求入力</title>
@@ -156,7 +156,7 @@ body.sea #blocks .box button.copy.done,body.sea #plist .box button.copy.done{bac
 <div id="updbar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:20;background:#185FA5;color:#fff;text-align:center;padding:8px;font-size:14px">HAYATOの新しい版があります ・ <a href="#" id="updgo" style="color:#fff;font-weight:bold;text-decoration:underline">今すぐ更新</a></div>
 <script>
 (function(){
-  var V="2026.12.25.4";
+  var V="2026.12.25.6";
   try{ if(/[?&]v=/.test(location.search)) history.replaceState(null,"",location.pathname+location.hash); }catch(e){}
   function latest(){ return fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="hayato-version" content="([^"]+)"/); return m?m[1]:null; }).catch(function(){return null;}); }
   function go(){ location.replace(location.pathname+"?v="+Date.now()); }
@@ -168,7 +168,7 @@ body.sea #blocks .box button.copy.done,body.sea #plist .box button.copy.done{bac
   document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(id==="updgo"||id==="upd"){ e.preventDefault(); go(); } });
 })();
 </script>
-<style>#who{display:none;max-width:820px;margin:-10px auto 12px;justify-content:flex-end;flex-wrap:wrap;align-items:center;gap:10px;font-family:"Yu Gothic UI","Meiryo",sans-serif}#who .st{font-size:12px;color:#fff;background:rgba(4,44,83,.8);margin-right:auto;border-radius:14px;padding:4px 10px}#who button{white-space:nowrap;background:#185FA5;color:#fff;border:2px solid #fff;border-radius:8px;padding:9px 18px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3)}#who button:hover{background:#0C447C}#updbar{z-index:20}</style><div id="who"><span class="st"><span id="whoe"></span> ・ v2026.12.25.4</span><span id="vnote" style="display:none;font-size:12px;color:#7a4b00;background:#FFF4D6;border:1px solid #F0C36D;border-radius:14px;padding:4px 10px;order:9;flex-basis:100%;box-sizing:border-box;margin-top:2px"></span><button id="setbtn" type="button">⚙ 設定</button><button id="upd">⟳ 最新に更新</button><button id="logout">ログアウト</button></div>
+<style>#who{display:none;max-width:820px;margin:-10px auto 12px;justify-content:flex-end;flex-wrap:wrap;align-items:center;gap:10px;font-family:"Yu Gothic UI","Meiryo",sans-serif}#who .st{font-size:12px;color:#fff;background:rgba(4,44,83,.8);margin-right:auto;border-radius:14px;padding:4px 10px}#who button{white-space:nowrap;background:#185FA5;color:#fff;border:2px solid #fff;border-radius:8px;padding:9px 18px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3)}#who button:hover{background:#0C447C}#updbar{z-index:20}</style><div id="who"><span class="st"><span id="whoe"></span> ・ v2026.12.25.6</span><span id="vnote" style="display:none;font-size:12px;color:#7a4b00;background:#FFF4D6;border:1px solid #F0C36D;border-radius:14px;padding:4px 10px;order:9;flex-basis:100%;box-sizing:border-box;margin-top:2px"></span><button id="setbtn" type="button">⚙ 設定</button><button id="upd">⟳ 最新に更新</button><button id="logout">ログアウト</button></div>
 <div class="shell">
 <style>
 /* アステップモード：ミッション演出 */
@@ -1124,8 +1124,8 @@ function fixPkg(q){
       $("setdlg").style.display = "none"; if (data) renderBlocks(); }); };
   function enter(session){
     $("lmsg").textContent = "データを読み込んでいます…";
-    Promise.all([loadMasters(), loadSettings(session)]).then(function (){ if (data) renderBlocks(); $("login").style.display = "none"; $("who").style.display = "flex"; (function (){ var NOTE = "アステップ：「所沢⇒TRG」もPDF名の「所沢」で選べるように／計算結果が保存されていないシート（竹箸など）の金額もHAYATOで計算／輸入者名称欄のメモは読み飛ばす／日新（89）の請求書を確実に・速く読めるように（文字表を内蔵）。INVOICE NOはどのモードでもRMKSへ"; var last = null; try { last = localStorage.getItem("hy_ver"); localStorage.setItem("hy_ver", "2026.12.25.4"); } catch (e){}
-      if (last !== "2026.12.25.4" && NOTE){ var n = $("vnote"); n.textContent = "✨ 更新：" + NOTE; n.style.display = "inline-block"; } })(); $("whoe").textContent = session.user.email; })
+    Promise.all([loadMasters(), loadSettings(session)]).then(function (){ if (data) renderBlocks(); $("login").style.display = "none"; $("who").style.display = "flex"; (function (){ var NOTE = "アステップ：「所沢⇒TRG」もPDF名の「所沢」で選べるように／計算結果が保存されていないシート（竹箸など）の金額もHAYATOで計算／輸入者名称欄のメモは読み飛ばす／日新（89）の請求書を確実に・速く読めるように。🎄今日はクリスマス仕様（強め）！ソリが飛んでるかも"; var last = null; try { last = localStorage.getItem("hy_ver"); localStorage.setItem("hy_ver", "2026.12.25.6"); } catch (e){}
+      if (last !== "2026.12.25.6" && NOTE){ var n = $("vnote"); n.textContent = "✨ 更新：" + NOTE; n.style.display = "inline-block"; } })(); $("whoe").textContent = session.user.email; })
       .catch(function (e){ $("lmsg").textContent = "データを読み込めませんでした：" + (e.message || e); });
   }
   SB.auth.getSession().then(function (r){ if (r.data && r.data.session) enter(r.data.session); });
@@ -1236,6 +1236,75 @@ function fixPkg(q){
   ["dragenter", "dragover"].forEach(function (n){ dz.addEventListener(n, function (e){ e.preventDefault(); dz.classList.add("on"); }); });
   ["dragleave", "drop"].forEach(function (n){ dz.addEventListener(n, function (e){ e.preventDefault(); dz.classList.remove("on"); }); });
   dz.addEventListener("drop", function (e){ route(e.dataTransfer.files); });
+})();
+</script>
+<script>
+/* 🎄 クリスマス限定（12月25日だけ表示。26日からは自動で元に戻る） */
+(function (){ var d = new Date(); if (!(d.getMonth() === 11 && d.getDate() === 25)) return;
+  var st = document.createElement("style");
+  st.textContent =
+    ".xm-lights{position:fixed;left:0;right:0;top:0;height:14px;z-index:9998;pointer-events:none;" +
+      "background:radial-gradient(circle at 50% 9px,#ff4d4d 0 4px,transparent 5px) 0 0/48px 14px repeat-x," +
+      "radial-gradient(circle at 50% 9px,#ffd54a 0 4px,transparent 5px) 16px 0/48px 14px repeat-x," +
+      "radial-gradient(circle at 50% 9px,#3ddc84 0 4px,transparent 5px) 32px 0/48px 14px repeat-x;" +
+      "border-top:2px solid #1f6b3a}" +
+    ".xm-snow{position:fixed;top:-20px;z-index:9997;pointer-events:none;color:#fff;text-shadow:0 0 2px #5b8fcf,0 0 4px #5b8fcf;animation:xmfall linear infinite;will-change:transform}" +
+    "@keyframes xmfall{to{transform:translate3d(var(--dx),105vh,0) rotate(360deg)}}" +
+    ".xm-badge{position:fixed;left:14px;bottom:14px;z-index:9999;background:linear-gradient(135deg,#C62828,#8E1B1B);color:#fff;" +
+      "border:2px solid #fff;border-radius:16px;padding:8px 14px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;cursor:pointer;transition:padding .3s}" +
+    ".xm-badge.mini{padding:6px 10px}.xm-badge.mini .xm-msg,.xm-badge.mini button{display:none}" +
+    ".xm-badge button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;font-weight:800}" +
+    ".brand .lg2{position:relative}.xm-hat{position:absolute;left:-.55em;top:-.55em;font-size:.6em;transform:rotate(-18deg);pointer-events:none}" +
+    /* ここから「強めクリスマス」 */
+    "body.xmas{background:linear-gradient(180deg,#fff7f2 0%,#f3faf5 100%) fixed!important}" +
+    "body.xmas::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background:" +
+      "radial-gradient(circle at 20px 20px,#e8b4b4 1.5px,transparent 2px) 0 0/60px 60px,radial-gradient(circle at 50px 45px,#a8d5b5 1.5px,transparent 2px) 0 0/60px 60px}" +
+    "body.xmas .hero .hv-def,body.xmas .hero .hv-air,body.xmas .hero .hv-sea{background:radial-gradient(ellipse at 50% 30%,#2a7a4b 0%,#14532d 55%,#0b2e1a 100%)!important}" +
+    "body.xmas .hero{border:6px solid transparent!important;border-radius:16px;background:repeating-linear-gradient(45deg,#C62828 0 14px,#fff 14px 28px) border-box!important;box-shadow:0 10px 30px rgba(120,20,20,.25)}" +
+    "body.xmas .hero .lg2 .o,body.xmas .hero .lg2 .ar{color:#FFD54A!important}" +
+    ".xm-ribbon{position:absolute;top:30px;left:-62px;transform:rotate(-35deg);background:#C62828;color:#fff;font-weight:900;font-size:12px;letter-spacing:2px;padding:6px 70px;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:3;pointer-events:none;border-top:2px dashed #FFD54A;border-bottom:2px dashed #FFD54A}" +
+    ".xm-tree{position:absolute;right:26px;bottom:6px;font-size:96px;line-height:1;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}" +
+    ".xm-gifts{position:absolute;right:120px;bottom:8px;font-size:38px;z-index:2;pointer-events:none;letter-spacing:-4px}" +
+    ".xm-left{position:absolute;left:30px;bottom:10px;font-size:54px;z-index:2;pointer-events:none}" +
+    ".xm-sleigh{position:absolute;top:22px;right:-200px;font-size:34px;z-index:2;pointer-events:none;white-space:nowrap;animation:xmsleigh 22s linear infinite}" +
+    "@keyframes xmsleigh{0%{transform:translateX(0) translateY(0)}50%{transform:translateX(-65vw) translateY(-8px)}100%{transform:translateX(-130vw) translateY(0)}}" +
+    ".xm-hsnow{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 20px 14px,#fff 14px,transparent 15px) 0 0/40px 14px repeat-x}" +
+    "body.xmas .box{position:relative;border:2px solid #e9c9c9!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(160,40,40,.08)}" +
+    "body.xmas .box::before{content:'';position:absolute;left:10px;right:10px;top:-7px;height:10px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(90,120,160,.35);pointer-events:none}" +
+    "body.xmas .box::after{content:'🎀';position:absolute;right:-8px;top:-14px;font-size:22px;pointer-events:none}" +
+    "body.xmas .drop{border:3px dashed #C62828!important;background:repeating-linear-gradient(45deg,rgba(198,40,40,.04) 0 12px,rgba(46,125,50,.05) 12px 24px)!important;border-radius:14px!important}" +
+    "body.xmas button.copy:not(.mcopy){background:linear-gradient(180deg,#d32f2f,#a51d1d)!important;color:#fff!important;border-color:#8E1B1B!important;font-weight:800}" +
+    "body.xmas button.copy:not(.mcopy)::before{content:'🎁 '}" +
+    "body.xmas h2,body.xmas .box b:first-child{color:#1b5e20}" +
+    ".xm-garland{position:fixed;left:0;right:0;top:12px;height:22px;z-index:9998;pointer-events:none;background:" +
+      "radial-gradient(ellipse at 50% -6px,transparent 18px,#2e7d32 19px,#1b5e20 23px,transparent 24px) 0 0/60px 22px repeat-x}" +
+    "@media (prefers-reduced-motion:reduce){.xm-snow,.xm-sleigh{display:none}}";
+  document.head.appendChild(st);
+  function snowOn(){ var box = document.createElement("div"); box.id = "xmsnow";
+    for (var i = 0; i < 45; i++){ var f = document.createElement("span"); f.className = "xm-snow"; f.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random() * 5)];
+      f.style.left = (Math.random() * 100) + "vw"; f.style.fontSize = (8 + Math.random() * 14) + "px"; f.style.opacity = (.5 + Math.random() * .5).toFixed(2);
+      f.style.setProperty("--dx", ((Math.random() - .5) * 120) + "px");
+      f.style.animationDuration = (9 + Math.random() * 10) + "s"; f.style.animationDelay = (-Math.random() * 18) + "s"; box.appendChild(f); }
+    document.body.appendChild(box); }
+  function go(){
+    var l = document.createElement("div"); l.className = "xm-lights"; document.body.appendChild(l);
+    document.body.classList.add("xmas");
+    var g = document.createElement("div"); g.className = "xm-garland"; document.body.appendChild(g);
+    var hero = document.querySelector(".hero");
+    if (hero){ [["xm-ribbon","MERRY CHRISTMAS"],["xm-tree","🎄"],["xm-gifts","🎁🎁🎁"],["xm-left","⛄"],["xm-sleigh","🦌🦌🛷🎅"],["xm-hsnow",""]].forEach(function (x){
+      var e = document.createElement("div"); e.className = x[0]; e.textContent = x[1]; hero.appendChild(e); }); }
+    Array.prototype.forEach.call(document.querySelectorAll(".brand .lg2"), function (b){ var h = document.createElement("span"); h.className = "xm-hat"; h.textContent = "🎅"; b.appendChild(h); });
+    var off = false; try { off = sessionStorage.getItem("hy_xm_snow") === "off"; } catch (e){}
+    if (!off) snowOn();
+    var bd = document.createElement("div"); bd.className = "xm-badge";
+    bd.innerHTML = '<span class="xm-ic">🎄</span><span class="xm-msg">Merry Christmas！今日もおつかれさま 🎁</span><button type="button" title="雪をON/OFF">' + (off ? "❄ON" : "❄OFF") + "</button>";
+    bd.querySelector("button").onclick = function (ev){ ev.stopPropagation(); var s2 = document.getElementById("xmsnow");
+      if (s2){ s2.remove(); this.textContent = "❄ON"; try { sessionStorage.setItem("hy_xm_snow", "off"); } catch (e){} }
+      else { snowOn(); this.textContent = "❄OFF"; try { sessionStorage.removeItem("hy_xm_snow"); } catch (e){} } };
+    bd.onclick = function (){ bd.classList.toggle("mini"); };   // 🎄を押すと開く／閉じる
+    setTimeout(function (){ bd.classList.add("mini"); }, 6000);   // 6秒たったら🎄だけに小さくなる（画面の邪魔をしない）
+    document.body.appendChild(bd); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
 </body>
