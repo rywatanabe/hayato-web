@@ -461,9 +461,9 @@ function readShijisho(wb){
   var hdr = find(/^請求項目$/), lastHead = hdr ? hdr.r : 40;
   // 品名：見出しの下の行の、品名の欄から右の文字をつなげる（例：PLASTIC BOTTLES ／ TYO-1092 → PLASTIC BOTTLES / TYO-1092）
   function goodsRow(p){ if (!p) return ""; var row = rows[p.r + 1] || [], out = [];
-    for (var c = p.c; c < Math.min(row.length, p.c + 21); c++){ var v = row[c]; if (typeof v === "string" && v.trim()) out.push(v.replace(/[\s　]+/g, " ").trim()); }
-    return out.join(" "); }
-  var pcsL = find(/^PCS$/, 10, lastHead), awL = find(/^A\/W$/, 10, lastHead) || find(/^C\/W$/, 10, lastHead), m3L = find(/^M3$/, 10, lastHead), gdL = find(/^品名$/, 10, lastHead);
+    for (var c = p.c; c < Math.min(row.length, p.c + 21); c++){ var v = row[c]; if (typeof v === "number") v = String(v); if (typeof v === "string" && v.trim()) out.push(v.replace(/[\s　]+/g, " ").trim()); }
+    return out.join(" ").replace(/\b([A-Z]{3})\s*-\s*(\d+)\b/g, "$1-$2"); }   // 「OSA」「-」「418」→ OSA-418
+  var pcsL = find(/^PCS$/, 10, lastHead), awL = find(/^A\/W$/, 10, lastHead) || find(/^C\/W$/, 10, lastHead), m3L = find(/^M3$/, 10, lastHead), gdL = (pcsL && find(/^品名$/, pcsL.r, pcsL.r + 1)) || find(/^品名$/, 10, lastHead);
   var cneeL = find(/^輸入者名称/, 10, lastHead) || find(/^Consignee$/i, 10, lastHead), shpL = find(/^SHIPPER/i, 10, lastHead);
   var acc = String(T(right(find(/^請求先/, 0, 15)))).replace(/\s/g, ""), am = acc.match(/^(\d{6})-?(\d{3})?$/);
   var mawbV = String(T(right(find(/^MAWBNo/i, 8, 20), 16))), hawbV = String(T(right(find(/^HAWBNo/i, 8, 20), 16)));
@@ -507,7 +507,7 @@ function readShijisho(wb){
     acc1: (am = acc.match(/(\d{6})(?:-?(\d{3}))?/)) ? am[1] : "", acc2: am ? (am[2] || "000") : "",
     dept: String(fromV), dest: String(toV),
     pcs: fmtNum(below(pcsL)), aw: fmtNum(below(awL)), m3: fmtNum(below(m3L)), goods: goodsRow(gdL) || String(T(below(gdL))),
-    shinkoku: String(permitNo || "").normalize("NFKC").replace(/[\-－ー]/g, " ").replace(/\s+/g, " ").trim(), kyokabi: permitDate ? yymmdd(permitDate) : "",
+    shinkoku: String(permitNo || "").normalize("NFKC").replace(/[\-－ー]/g, " ").replace(/\s+/g, " ").trim().replace(/^(\d{3})(\d{4})(\d{4})$/, "$1 $2 $3"), kyokabi: permitDate ? yymmdd(permitDate) : "",
     rmks: memoInv ? "INVOICE NO:" + memoInv.replace(/[、，]/g, ",").replace(/\s/g, "") : "",
     tori: store(right(find(/^取上店/, 40, 80))), kaishu: store(right(find(/^回収店/, 40, 80)))
   };
@@ -722,6 +722,10 @@ function readShitabarai(text, fname){
   if (/SEINOLOGIX|セイノーロジックス|T7200001015755/i.test(z)){
     r.sup = "2"; m = t.match(/請求書\s+([A-Z]{2}\d{6,}(?:\/[A-Z0-9]+)?)/) || z.match(/請求書([A-Z]{2}\d{6,}(?:\/[A-Z0-9]+)?)/); if (m) r.no = m[1];
     m = t.match(/INVOICE DATE\s+(\S+)/); if (m) d = parseDate(m[1]);
+  } else if (/T4010001253823|ニツシン|関西グローバルロジスティクス/.test(z)){
+    // 日新（関西グローバルロジスティクス）：請求番号（056626120248-01）、請求日の翌月が支払月
+    r.sup = "89"; m = z.match(/請求番号[:：]?(\d{9,}-\d{2})/) || z.match(/(?:^|\D)(\d{12}-\d{2})(?!\d)/); if (m) r.no = m[1];
+    m = z.match(/請求日[:：]?(\d{4})年(\d{1,2})月/); if (m) d = [+m[1], +m[2]];
   } else if (/後藤回漕店/.test(z) || (bpat.test(z) && !/阪急阪神|DSV/i.test(z))){
     r.sup = "5"; m = z.match(bpat); if (m) r.no = m[0]; d = parseDate(after("発行日", /\d{4}\/\d{1,2}\/\d{1,2}/) || "");
   } else if (/T6010001080324|セイノー通関|SEINOCUSTOMS/i.test(z) || spat.test(z) || /^\d+-\d+_\d{8}_[SF]0\d{11}/.test(fn.replace(/^[0-9a-f]{8}-/, ""))){
@@ -1031,7 +1035,9 @@ function fixPkg(q){
     if (m){ var dg = function (x){ return x.replace(/\s/g, "").replace(/[OoDQ]/g, "0").replace(/[Il|]/g, "1"); }; t = "B101IS" + dg(m[1]) + "-D" + dg(m[2]) + "\n" + t; }
     return t; }
   // 後藤回漕店の請求書の「INV No.」：見出しのすぐ後ろ（読み取りの崩れを少し許す）にある、数字を4つ以上ふくむ6文字以上の番号
-  function findInv(t){ var z = String(t).normalize("NFKC"), m = z.match(/(?:^|[^A-Z0-9])(T[O0]{1,2}Y\s?\d{9,})(?:[ \-]([0-9]{1,3})(?![0-9]))?/), re = /[I1l|]\s?N\s?V(?:OICE)?\s*\.?\s*N\s?[oO0°]\s*[.,:;：]?/g;
+  function findInv(t){ var z0 = String(t).normalize("NFKC").match(/INVOICE\s*NO\.?\s*[:：]\s*(TOYO\d{9,}(?:\s*[,、]\s*TOYO\d{9,})*)/i);
+    if (z0) return z0[1].replace(/\s/g, "").replace(/、/g, ",");   // 日新：INVOICE NO : TOYO202611061,TOYO202611081（全部入れる）
+    var z = String(t).normalize("NFKC"), m = z.match(/(?:^|[^A-Z0-9])(T[O0]{1,2}Y\s?\d{9,})(?:[ \-]([0-9]{1,3})(?![0-9]))?/), re = /[I1l|]\s?N\s?V(?:OICE)?\s*\.?\s*N\s?[oO0°]\s*[.,:;：]?/g;
     if (m) return m[1].replace(/\s/g, "").replace(/^T[O0]{1,2}Y/, "TOY") + (m[2] ? " " + m[2] : "");   // 後ろの枝番（例：TOY0202610141 61）も含める
     while ((m = re.exec(z))){ var rest = z.slice(m.index + m[0].length, m.index + m[0].length + 90).match(/[A-Z0-9][A-Z0-9\-\/]{5,}/g) || [];
       for (var i = 0; i < rest.length; i++){ var c = rest[i].replace(/O(?=\d)/g, "0"); if ((c.match(/\d/g) || []).length >= 4 && !/^(AOFCL|SXQ|EGLV)/.test(c)) return c.replace(/^T[O0]{1,2}Y/, "TOY"); } }
@@ -1105,7 +1111,7 @@ function fixPkg(q){
       $("setdlg").style.display = "none"; if (data) renderBlocks(); }); };
   function enter(session){
     $("lmsg").textContent = "データを読み込んでいます…";
-    Promise.all([loadMasters(), loadSettings(session)]).then(function (){ if (data) renderBlocks(); $("login").style.display = "none"; $("who").style.display = "flex"; (function (){ var NOTE = "アステップ：「所沢⇒TRG」もPDF名の「所沢」で選べるように／計算結果が保存されていないシート（竹箸など）の金額もHAYATOで計算／輸入者名称欄のメモは読み飛ばすように"; var last = null; try { last = localStorage.getItem("hy_ver"); localStorage.setItem("hy_ver", "2026.12.25.1"); } catch (e){}
+    Promise.all([loadMasters(), loadSettings(session)]).then(function (){ if (data) renderBlocks(); $("login").style.display = "none"; $("who").style.display = "flex"; (function (){ var NOTE = "アステップ：「所沢⇒TRG」もPDF名の「所沢」で選べるように／計算結果が保存されていないシート（竹箸など）の金額もHAYATOで計算／輸入者名称欄のメモは読み飛ばす／アンカー：OSA案件と日新（89）の請求書に対応"; var last = null; try { last = localStorage.getItem("hy_ver"); localStorage.setItem("hy_ver", "2026.12.25.1"); } catch (e){}
       if (last !== "2026.12.25.1" && NOTE){ var n = $("vnote"); n.textContent = "✨ 更新：" + NOTE; n.style.display = "inline-block"; } })(); $("whoe").textContent = session.user.email; })
       .catch(function (e){ $("lmsg").textContent = "データを読み込めませんでした：" + (e.message || e); });
   }
@@ -1128,7 +1134,7 @@ function fixPkg(q){
   function missionStop(){ clearInterval(MT); MT = null; document.body.classList.remove("astep"); }
   function astepLoad(file){ var rd = new FileReader();
     rd.onload = function (e){ try { var wb = xread(e.target.result);
-        var tyo = wb.SheetNames.filter(function (n){ return /^TYO\s*-?\s*\d+$/i.test(n.trim()); });
+        var tyo = wb.SheetNames.filter(function (n){ return /^(TYO|OSA)\s*-?\s*\d+$/i.test(n.trim()); });
         if (HY_SET.anchor && tyo.length >= 2){   // アンカークリエイトモード（シート名 TYO1080 など）
           ASTEP = { wb: wb, name: file.name, kind: "anchor" }; data = null; resetJob(""); missionStop(); tessWorker().catch(function (){});   // 読み取り役を先に起こしておく
           $("out").style.display = "none"; $("showbox").style.display = "none"; document.body.classList.remove("air", "sea");
@@ -1159,7 +1165,7 @@ function fixPkg(q){
       .replace(/キング/g, "KING").replace(/クイーン/g, "QUEEN").replace(/アンド|&|＆|AND(?=QUEEN)/g, "").replace(/ア$/, "ヤ"); };   // KING&QUEEN／キング アンド クイーン を同じ名前とみなす
     var fz = K(f.name.replace(/\.pdf$/i, "")), best = "", bs = 0, num = "", anc = ASTEP.kind === "anchor";
     if (anc){   // アンカークリエイト：シート名（TYO1092）がファイル名（TYO-1092）と全部一致するものだけ
-      ASTEP.wb.SheetNames.forEach(function (x){ var k = K(x.trim()); if (/^TYO\d+$/.test(k) && new RegExp(k + "(\\D|$)").test(fz)) best = x; });
+      ASTEP.wb.SheetNames.forEach(function (x){ var k = K(x.trim()); if (/^(TYO|OSA)\d+$/.test(k) && new RegExp(k + "(\\D|$)").test(fz)) best = x; });
       if (!best){   // ファイル名にTYO番号がないとき（MDロジスなど）：ファイル名のB/L番号（SXQDS2608008 など）で探す
         var bls = (f.name.normalize("NFKC").toUpperCase().match(/[A-Z]{4,5}\d{6,}[A-Z]?/g) || []);
         bls.forEach(function (bl){ if (best) return;
@@ -1168,7 +1174,7 @@ function fixPkg(q){
               rr.forEach(function (row){ if (best || !row) return; if (row.some(function (v){ return v != null && String(v).trim().toUpperCase() === bl; })){
                 var no = row.filter(function (v){ return /^\d{3,}$/.test(String(v == null ? "" : v).trim()); })[0];
                 if (no != null){ var cand = ASTEP.wb.SheetNames.filter(function (y){ return K(y) === "TYO" + String(no).trim(); })[0]; if (cand) best = cand; } } }); }
-            else if (/^TYO\s*-?\d+$/i.test(x.trim())){ for (var a in ws){ if (a[0] !== "!" && ws[a] && String(ws[a].v).trim().toUpperCase() === bl){ best = x; break; } } } }); });
+            else if (/^(TYO|OSA)\s*-?\d+$/i.test(x.trim())){ for (var a in ws){ if (a[0] !== "!" && ws[a] && String(ws[a].v).trim().toUpperCase() === bl){ best = x; break; } } } }); });
       }
       if (all === "probe") return best;
       if (!best && all.length > 1){ var others = all.slice(1); for (var q = 0; q < others.length && !best; q++){ best = astepPdf(others[q], "probe") || ""; } }
